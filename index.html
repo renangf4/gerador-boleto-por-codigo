@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Cole a linha digitável do boleto e baixe um PDF com o código de barras para imprimir e pagar.">
+<title>Gerador de boleto por código</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --fundo: #f4f5f2; --caixa: #fff; --texto: #1b211d; --suave: #59625c; --borda: #c9cfca; --acao: #14603d; --acao-texto: #fff; --erro: #a3241b; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #141815; --caixa: #1e2420; --texto: #e9eeea; --suave: #a5afa8; --borda: #3c463f; --acao: #7fd3a5; --acao-texto: #0c2417; --erro: #ff9d94; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 16px; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 8px; }
+  p { margin: 0 0 16px; }
+  label { display: block; font-weight: 600; margin: 24px 0 6px; }
+  textarea { width: 100%; padding: 12px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: var(--caixa); border: 1px solid var(--borda); border-radius: 6px; resize: vertical; }
+  :focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+  #erro { color: var(--erro); min-height: 1.5em; margin: 8px 0; }
+  #resultado { background: var(--caixa); border: 1px solid var(--borda); border-radius: 6px; padding: 20px; }
+  dl { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0 0 16px; }
+  dt, .suave { color: var(--suave); font-size: .9rem; }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .barras { background: #fff; padding: 12px 20px; margin-bottom: 16px; }
+  svg { display: block; width: 100%; height: 56px; }
+  button { width: 100%; padding: 14px; font: inherit; font-weight: 600; color: var(--acao-texto); background: var(--acao); border: 0; border-radius: 6px; cursor: pointer; }
+  footer { margin-top: 32px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gerador de boleto por código</h1>
+  <p>Cole a linha digitável e baixe um PDF com o código de barras, pronto para imprimir e pagar na lotérica ou no banco.</p>
+  <label for="codigo">Linha digitável</label>
+  <textarea id="codigo" rows="3" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="ajuda erro"></textarea>
+  <div id="ajuda" class="suave">47 números no boleto bancário, 48 em contas de consumo e tributos. Pode ter pontos e espaços.</div>
+  <p id="erro" role="alert"></p>
+  <section id="resultado" aria-label="Dados do boleto" hidden>
+    <dl>
+      <div><dt id="rotulo">Banco emissor</dt><dd id="emissor"></dd></div>
+      <div><dt>Vencimento</dt><dd id="vencimento"></dd></div>
+      <div><dt>Valor</dt><dd id="valor"></dd></div>
+      <div><dt>Linha digitável</dt><dd id="linha"></dd></div>
+    </dl>
+    <p id="vencido" hidden>Este boleto está vencido. O valor cobrado pode mudar, ou o pagamento pode ser recusado.</p>
+    <div class="barras"><svg id="barras" preserveAspectRatio="none" role="img" aria-label="Código de barras"></svg></div>
+    <button id="baixar" type="button">Baixar PDF</button>
+  </section>
+  <footer class="suave">
+    <p>O código é processado no seu navegador e não é enviado para nenhum servidor.</p>
+    <p>Esta página confere só os números. Ela não sabe se o boleto é verdadeiro: antes de pagar, confira se o beneficiário mostrado no caixa ou no app é mesmo quem você deve.</p>
+  </footer>
+</main>
+<script src="boleto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
