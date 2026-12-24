@@ -13,16 +13,23 @@ function desenhar(digitos) {
   }));
 }
 
-function atualizar() {
+// Enquanto a pessoa digita, código incompleto mostra só o contador, sem erro.
+function atualizar(digitando) {
   const texto = $('codigo').value.trim();
   atual = null;
   $('erro').textContent = '';
+  $('aviso').textContent = '';
+  const numeros = texto.replace(/\D/g, '');
+  const esperado = numeros[0] === '8' ? 48 : 47;
+  $('contador').textContent = numeros ? `${numeros.length} de ${esperado}` : '';
+  $('vazio').hidden = false;
   $('resultado').hidden = true;
   if (!texto) return;
   try {
     atual = Boleto.ler(texto);
   } catch (e) {
-    $('erro').textContent = e.message;
+    const incompleto = numeros.length < esperado && !/[^\d\s.\-]/.test(texto);
+    if (!(digitando && incompleto)) $('erro').textContent = e.message;
     return;
   }
   $('rotulo').textContent = atual.tipo === 'banco' ? 'Banco emissor' : 'Tipo de conta';
@@ -33,10 +40,12 @@ function atualizar() {
   const h = new Date();
   $('vencido').hidden = !(atual.vencimento && atual.vencimento.getTime() < Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()));
   desenhar(atual.barras);
+  $('vazio').hidden = true;
   $('resultado').hidden = false;
 }
 
-$('codigo').addEventListener('input', atualizar);
+$('codigo').addEventListener('input', () => atualizar(true));
+$('codigo').addEventListener('blur', () => { if (!atual) atualizar(false); });
 $('baixar').addEventListener('click', () => {
   if (!atual) return;
   // Tipo genérico de propósito: com application/pdf, alguns navegadores abrem o
@@ -50,4 +59,20 @@ $('baixar').addEventListener('click', () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
-atualizar();
+
+// Menu de compartilhar do aparelho. O botão só aparece onde dá para enviar arquivo.
+const arquivo = (bytes) => new File([bytes], 'boleto.pdf', { type: 'application/pdf' });
+const podeEnviar = () => {
+  try { return navigator.canShare({ files: [arquivo('')] }); } catch { return false; }
+};
+$('enviar').hidden = !podeEnviar();
+$('enviar').addEventListener('click', async () => {
+  if (!atual) return;
+  $('aviso').textContent = '';
+  try {
+    await navigator.share({ files: [arquivo(Boleto.pdf(atual))] });
+  } catch (e) {
+    if (e.name !== 'AbortError') $('aviso').textContent = 'Não deu para abrir o envio. Use o botão Baixar PDF.';
+  }
+});
+atualizar(false);

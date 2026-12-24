@@ -5,6 +5,7 @@ Cole a linha digitável de um boleto e baixe um PDF com o código de barras, pro
 - Boletos bancários (47 números) e contas de consumo ou tributos (48 números). Também aceita os 44 números do código de barras.
 - Confere os dígitos verificadores e aponta o trecho com erro.
 - Mostra banco, valor e vencimento quando estão no código.
+- Baixa o PDF ou envia direto pelo menu de compartilhar, onde o navegador permite.
 - Funciona inteiro no navegador. O código não é enviado para nenhum servidor.
 
 ## Limites
