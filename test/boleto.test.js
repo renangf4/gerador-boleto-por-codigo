@@ -47,4 +47,5 @@ test('fator de vencimento na virada de 2025', () => {
 test('formatação de valor', () => {
   assert.equal(B.formatarValor(123456789), 'R$ 1.234.567,89');
   assert.equal(B.formatarValor(5), 'R$ 0,05');
+  assert.equal(B.formatarValor(null), 'Não consta no código, confira no caixa');
 });

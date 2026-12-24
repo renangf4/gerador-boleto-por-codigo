@@ -143,7 +143,7 @@
 
   const dois = (n) => String(n).padStart(2, '0');
   function formatarValor(c) {
-    if (c === null) return 'Não informado';
+    if (c === null) return 'Não consta no código, confira no caixa';
     const s = String(c).padStart(3, '0');
     return 'R$ ' + s.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, '.') + ',' + s.slice(-2);
   }
@@ -168,7 +168,12 @@
     texto(100, 44, 9, 'Vencimento');
     texto(100, 50, 12, formatarData(b.vencimento), true);
     texto(150, 44, 9, 'Valor');
-    texto(150, 50, 12, formatarValor(b.centavos), true);
+    if (b.centavos === null) {
+      texto(150, 50, 12, 'Não consta', true);
+      texto(150, 54, 8, 'no código, confira no caixa');
+    } else {
+      texto(150, 50, 12, formatarValor(b.centavos), true);
+    }
     linha(56);
     texto(20, 64, 9, 'Linha digitável');
     texto(20, 71, 13, b.linha, true);

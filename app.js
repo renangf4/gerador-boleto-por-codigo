@@ -39,11 +39,15 @@ function atualizar() {
 $('codigo').addEventListener('input', atualizar);
 $('baixar').addEventListener('click', () => {
   if (!atual) return;
-  const url = URL.createObjectURL(new Blob([Boleto.pdf(atual)], { type: 'application/pdf' }));
+  // Tipo genérico de propósito: com application/pdf, alguns navegadores abrem o
+  // arquivo no visualizador em vez de baixar.
+  const url = URL.createObjectURL(new Blob([Boleto.pdf(atual)], { type: 'application/octet-stream' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = 'boleto.pdf';
+  document.body.append(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 atualizar();
